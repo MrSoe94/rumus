@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Formula Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0f0d;
+            --bg2: #111a16;
+            --card: #152019;
+            --card-hover: #1a2b22;
+            --border: #1e3328;
+            --border-light: #2a4a3a;
+            --accent: #00e676;
+            --accent2: #00c853;
+            --accent-dim: rgba(0,230,118,0.12);
+            --accent-glow: rgba(0,230,118,0.25);
+            --fg: #e8f5e9;
+            --fg2: #a5d6a7;
+            --fg3: #6b9e78;
+            --muted: #3d5c4a;
+            --danger: #ff5252;
+            --warning: #ffc107;
+            --info: #40c4ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background atmosfer */
+        .bg-atmosphere {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-atmosphere .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+        .bg-atmosphere .orb:nth-child(1) {
+            width: 500px; height: 500px;
+            background: rgba(0,230,118,0.06);
+            top: -150px; left: -100px;
+        }
+        .bg-atmosphere .orb:nth-child(2) {
+            width: 400px; height: 400px;
+            background: rgba(0,200,83,0.04);
+            bottom: -100px; right: -50px;
+            animation-delay: -7s;
+        }
+        .bg-atmosphere .orb:nth-child(3) {
+            width: 300px; height: 300px;
+            background: rgba(0,230,118,0.03);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+        /* Grid pattern */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 15px) scale(0.95); }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center;
+            padding: 40px 0 32px;
+        }
+        .app-header .logo-icon {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--bg);
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px var(--accent-glow);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 8px 32px var(--accent-glow); }
+            50% { box-shadow: 0 8px 48px rgba(0,230,118,0.35); }
+        }
+        .app-header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--fg), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        .app-header p {
+            color: var(--fg3);
+            font-size: 1rem;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+
+        /* Kategori tabs */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 16px;
+            scrollbar-width: none;
+        }
+        .category-tabs::-webkit-scrollbar { display: none; }
+        .cat-tab {
+            flex-shrink: 0;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--fg3);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .cat-tab:hover {
+            border-color: var(--border-light);
+            color: var(--fg2);
+            background: var(--card-hover);
+        }
+        .cat-tab.active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .cat-tab i { font-size: 0.9rem; }
+
+        /* Main layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            margin-top: 8px;
+        }
+        @media (max-width: 860px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel styling */
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .panel-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--fg2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel-head i {
+            color: var(--accent);
+            font-size: 1rem;
+        }
+        .panel-body {
+            padding: 16px 20px;
+        }
+
+        /* Daftar rumus di sidebar */
+        .formula-list {
+            max-height: 520px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-light) transparent;
+        }
+        .formula-list::-webkit-scrollbar { width: 5px; }
+        .formula-list::-webkit-scrollbar-track { background: transparent; }
+        .formula-list::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 10px; }
+
+        .formula-item {
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            margin-bottom: 4px;
+        }
+        .formula-item:hover {
+            background: var(--card-hover);
+            border-color: var(--border);
+        }
+        .formula-item.active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+        }
+        .formula-item .fi-name {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--fg);
+            margin-bottom: 2px;
+        }
+        .formula-item.active .fi-name { color: var(--accent); }
+        .formula-item .fi-desc {
+            font-size: 0.75rem;
+            color: var(--fg3);
+            line-height: 1.4;
+        }
+        .formula-item .fi-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            margin-top: 6px;
+        }
+
+        /* Panel kanan - Form & Hasil */
+        .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+        /* Natural input */
+        .natural-input-wrap {
+            position: relative;
+        }
+        .natural-input {
+            width: 100%;
+            padding: 14px 50px 14px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg2);
+            color: var(--fg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.92rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        .natural-input::placeholder { color: var(--muted); }
+        .natural-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        .natural-input-btn {
+            position: absolute;
+            right: 6px; top: 50%; transform: translateY(-50%);
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: var(--bg);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .natural-input-btn:hover {
+            background: var(--accent2);
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        /* Form parameter */
+        .param-group {
+            margin-bottom: 16px;
+        }
+        .param-group:last-child { margin-bottom: 0; }
+        .param-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--fg3);
+            margin-bottom: 6px;
+        }
+        .param-label span { color: var(--danger); }
+        .param-input, .param-select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg2);
+            color: var(--fg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        .param-input:focus, .param-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        .param-select option { background: var(--bg2); color: var(--fg); }
+        .param-hint {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Tombol generate */
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: var(--bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            letter-spacing: 0.02em;
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+        .btn-generate:active { transform: translateY(0); }
+
+        /* Hasil rumus */
+        .result-section {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+        .result-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+        .result-box {
+            background: var(--bg);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 18px 20px;
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .result-formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent);
+            word-break: break-all;
+            line-height: 1.6;
+            padding-right: 50px;
+        }
+        .result-copy-btn {
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--fg3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+        }
+        .result-copy-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+        .result-copy-btn.copied {
+            border-color: var(--accent);
+            color: var(--bg);
+            background: var(--accent);
+        }
+
+        .result-explain {
+            font-size: 0.85rem;
+            color: var(--fg3);
+            line-height: 1.7;
+            padding: 14px 18px;
+            background: var(--accent-dim);
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+        }
+        .result-explain strong {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Contoh penggunaan */
+        .example-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.82rem;
+        }
+        .example-table th {
+            padding: 8px 12px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--fg3);
+            border-bottom: 1px solid var(--border);
+            background: var(--bg2);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .example-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--fg2);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+        .example-table tr:last-child td { border-bottom: none; }
+
+        /* Riwayat */
+        .history-section { margin-top: 32px; }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-light) transparent;
+        }
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .history-item:hover {
+            border-color: var(--border-light);
+            background: var(--card-hover);
+        }
+        .history-item .hi-num {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .history-item .hi-formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--fg2);
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .history-item .hi-copy {
+            width: 30px; height: 30px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .history-item .hi-copy:hover { color: var(--accent); background: var(--accent-dim); }
+        .history-empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .history-empty i { font-size: 1.5rem; display: block; margin-bottom: 8px; }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 24px; right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 1.7s forwards;
+            display: flex; align-items: center; gap: 8px;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(40px); }
+        }
+
+        /* Stat counter */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--fg3);
+        }
+        .stat-chip .sc-val {
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 0.95rem;
+        }
+
+        /* Pencarian */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .search-wrap i {
+            position: absolute;
+            left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg2);
+            color: var(--fg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        .search-input::placeholder { color: var(--muted); }
+
+        /* Scroll animation */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.5s ease forwards;
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .app-header h1 { font-size: 1.6rem; }
+            .category-tabs { gap: 6px; }
+            .cat-tab { padding: 8px 14px; font-size: 0.78rem; }
+            .stats-bar { gap: 8px; }
+            .stat-chip { padding: 6px 12px; font-size: 0.75rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-atmosphere">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-container">
+        <header class="app-header fade-up">
+            <div class="logo-icon"><i class="fas fa-table"></i></div>
+            <h1>Excel Formula Generator</h1>
+            <p>Pilih kategori, isi parameter, dan generate rumus Excel instan</p>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-bar fade-up" style="animation-delay:0.1s">
+            <div class="stat-chip">
+                <i class="fas fa-cubes" style="color:var(--accent)"></i>
+                <span><span class="sc-val" id="totalFormula">0</span> Rumus</span>
+            </div>
+            <div class="stat-chip">
+                <i class="fas fa-layer-group" style="color:var(--info)"></i>
+                <span><span class="sc-val" id="totalCategory">0</span> Kategori</span>
+            </div>
+            <div class="stat-chip">
+                <i class="fas fa-clock-rotate-left" style="color:var(--warning)"></i>
+                <span><span class="sc-val" id="totalHistory">0</span> Digenerate</span>
+            </div>
+        </div>
+
+        <!-- Natural Input -->
+        <div class="panel fade-up" style="animation-delay:0.15s; margin-bottom:20px;">
+            <div class="panel-body" style="padding:14px 18px;">
+                <div class="natural-input-wrap">
+                    <input type="text" class="natural-input" id="naturalInput"
+                        placeholder="Ketik kebutuhan, misal: &quot;jumlahkan dari A1 sampai A10&quot; atau &quot;carikan nilai yang sama di kolom B&quot;">
+                    <button class="natural-input-btn" id="naturalBtn" aria-label="Cari rumus">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kategori Tabs -->
+        <div class="category-tabs fade-up" style="animation-delay:0.2s" id="categoryTabs"></div>
+
+        <!-- Main Grid -->
+        <div class="main-grid fade-up" style="animation-delay:0.25s">
+            <!-- Sidebar: Daftar Rumus -->
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="fas fa-list"></i> Daftar Rumus
+                </div>
+                <div class="panel-body" style="padding:12px;">
+                    <div class="search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Cari rumus...">
+                    </div>
+                    <div class="formula-list" id="formulaList"></div>
+                </div>
+            </div>
+
+            <!-- Kanan: Form + Hasil -->
+            <div class="right-col">
+                <!-- Form Parameter -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <i class="fas fa-sliders"></i> <span id="formTitle">Pilih Rumus</span>
+                    </div>
+                    <div class="panel-body" id="formBody">
+                        <div style="text-align:center; padding:30px 10px; color:var(--muted); font-size:0.88rem;">
+                            <i class="fas fa-arrow-left" style="font-size:1.3rem; display:block; margin-bottom:10px;"></i>
+                            Pilih rumus dari daftar di sebelah kiri<br>atau ketik kebutuhan di atas
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hasil -->
+                <div class="result-section" id="resultSection">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <i class="fas fa-code"></i> Hasil Rumus
+                        </div>
+                        <div class="panel-body">
+                            <div class="result-box">
+                                <div class="result-formula" id="resultFormula"></div>
+                                <button class="result-copy-btn" id="resultCopyBtn" aria-label="Salin rumus" title="Salin rumus">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="result-explain" id="resultExplain"></div>
+                            <div id="resultExample"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riwayat -->
+        <div class="history-section fade-up" style="animation-delay:0.3s">
+            <div class="panel">
+                <div class="panel-head">
+                    <i class="fas fa-clock-rotate-left"></i> Riwayat Generate
+                </div>
+                <div class="panel-body">
+                    <div class="history-list" id="historyList">
+                        <div class="history-empty">
+                            <i class="fas fa-inbox"></i>
+                            Belum ada rumus yang digenerate
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// =============================================
+// DATABASE RUMUS EXCEL LENGKAP
+// =============================================
+const formulaDB = [
+    // === MATEMATIKA ===
+    {
+        id: 'sum',
+        name: 'SUM',
+        category: 'Matematika',
+        icon: 'fa-plus',
+        desc: 'Menjumlahkan range sel',
+        tag: 'Paling Sering',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true, hint: 'Contoh: A1:A10, B2:B20' }
+        ],
+        generate: (p) => `=SUM(${p.range})`,
+        explain: (p) => `<strong>SUM</strong> menjumlahkan semua angka dalam range <strong>${p.range}</strong>. Rumus paling dasar dan paling sering digunakan di Excel.`,
+        example: (p) => {
+            const r = p.range.split(':')[0].replace(/[0-9]/g, '');
+            return `<table class="example-table"><tr><th>Range</th><th>Nilai</th><th>Hasil</th></tr>
+                <tr><td>${r}1</td><td>100</td><td rowspan="3" style="vertical-align:middle;color:var(--accent);font-weight:700;">=SUM(${p.range}) → 600</td></tr>
+                <tr><td>${r}2</td><td>200</td></tr>
+                <tr><td>${r}3</td><td>300</td></tr></table>`;
+        }
+    },
+    {
+        id: 'sumif',
+        name: 'SUMIF',
+        category: 'Matematika',
+        icon: 'fa-filter',
+        desc: 'Jumlahkan dengan kriteria tertentu',
+        tag: 'Populer',
+        params: [
+            { key: 'range', label: 'Range Kriteria', placeholder: 'A1:A10', required: true, hint: 'Range yang berisi kriteria' },
+            { key: 'criteria', label: 'Kriteria', placeholder: '">50" atau "Jakarta"', required: true, hint: 'Bisa berupa angka, teks, atau operator seperti >100' },
+            { key: 'sumrange', label: 'Range Penjumlahan', placeholder: 'B1:B10', required: true, hint: 'Range yang nilainya akan dijumlahkan' }
+        ],
+        generate: (p) => `=SUMIF(${p.range},${p.criteria},${p.sumrange})`,
+        explain: (p) => `<strong>SUMIF</strong> menjumlahkan nilai di <strong>${p.sumrange}</strong> hanya jika sel di <strong>${p.range}</strong> memenuhi kriteria <strong>${p.criteria}</strong>.`,
+        example: (p) => `<table class="example-table"><tr><th>Kota (${p.range.split(':')[0].replace(/[0-9]/g,'')}1)</th><th>Penjualan (${p.sumrange.split(':')[0].replace(/[0-9]/g,'')}1)</th></tr>
+            <tr><td>Jakarta</td><td>500</td></tr><tr><td>Bandung</td><td>300</td></tr><tr><td>Jakarta</td><td>700</td></tr>
+            <tr><td colspan="2" style="color:var(--accent);font-weight:700;">${p.criteria}=="Jakarta" → Hasil: 1200</td></tr></table>`
+    },
+    {
+        id: 'sumifs',
+        name: 'SUMIFS',
+        category: 'Matematika',
+        icon: 'fa-filter-circle-xmark',
+        desc: 'Jumlahkan dengan beberapa kriteria',
+        tag: 'Advanced',
+        params: [
+            { key: 'sumrange', label: 'Range Penjumlahan', placeholder: 'C1:C10', required: true },
+            { key: 'crit1_range', label: 'Range Kriteria 1', placeholder: 'A1:A10', required: true },
+            { key: 'crit1', label: 'Kriteria 1', placeholder: '"Jakarta"', required: true },
+            { key: 'crit2_range', label: 'Range Kriteria 2', placeholder: 'B1:B10', required: false },
+            { key: 'crit2', label: 'Kriteria 2', placeholder: '">2023"', required: false },
+            { key: 'crit3_range', label: 'Range Kriteria 3', placeholder: 'D1:D10', required: false },
+            { key: 'crit3', label: 'Kriteria 3', placeholder: '"Aktif"', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.sumrange, p.crit1_range, p.crit1];
+            if (p.crit2_range && p.crit2) parts.push(p.crit2_range, p.crit2);
+            if (p.crit3_range && p.crit3) parts.push(p.crit3_range, p.crit3);
+            return `=SUMIFS(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>SUMIFS</strong> menjumlahkan nilai di <strong>${p.sumrange}</strong> yang memenuhi SEMUA kriteria yang ditentukan. Berbeda dengan SUMIF, kriteria penjumlahan diletakkan di awal.`,
+        example: () => `<table class="example-table"><tr><th>Kota</th><th>Tahun</th><th>Nilai</th></tr>
+            <tr><td>Jakarta</td><td>2023</td><td>500</td></tr><tr><td>Bandung</td><td>2023</td><td>300</td></tr>
+            <tr><td>Jakarta</td><td>2024</td><td>700</td></tr>
+            <tr><td colspan="3" style="color:var(--accent);font-weight:700;">Kota=Jakarta & Tahun=2023 → Hasil: 500</td></tr></table>`
+    },
+    {
+        id: 'average',
+        name: 'AVERAGE',
+        category: 'Matematika',
+        icon: 'fa-divide',
+        desc: 'Menghitung rata-rata',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=AVERAGE(${p.range})`,
+        explain: (p) => `<strong>AVERAGE</strong> menghitung nilai rata-rata (mean) dari semua angka dalam range <strong>${p.range}</strong>. Sel kosong dan teks akan diabaikan.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, 20, 30, 40, 50</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">Rata-rata = 30</td></tr></table>`
+    },
+    {
+        id: 'averageif',
+        name: 'AVERAGEIF',
+        category: 'Matematika',
+        icon: 'fa-divide',
+        desc: 'Rata-rata dengan kriteria',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Kriteria', placeholder: 'A1:A10', required: true },
+            { key: 'criteria', label: 'Kriteria', placeholder: '">50"', required: true },
+            { key: 'avg_range', label: 'Range Rata-rata', placeholder: 'B1:B10', required: true }
+        ],
+        generate: (p) => `=AVERAGEIF(${p.range},${p.criteria},${p.avg_range})`,
+        explain: (p) => `<strong>AVERAGEIF</strong> menghitung rata-rata dari <strong>${p.avg_range}</strong> untuk sel yang memenuhi kriteria <strong>${p.criteria}</strong> di range <strong>${p.range}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Kategori</th><th>Nilai</th></tr>
+            <tr><td>A</td><td>80</td></tr><tr><td>B</td><td>60</td></tr><tr><td>A</td><td>100</td></tr>
+            <tr><td colspan="2" style="color:var(--accent);font-weight:700;">Rata-rata kategori A = 90</td></tr></table>`
+    },
+    {
+        id: 'count',
+        name: 'COUNT',
+        category: 'Matematika',
+        icon: 'fa-hashtag',
+        desc: 'Menghitung jumlah sel berisi angka',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=COUNT(${p.range})`,
+        explain: (p) => `<strong>COUNT</strong> menghitung jumlah sel yang berisi angka dalam range <strong>${p.range}</strong>. Teks dan sel kosong tidak dihitung.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, "abc", 20, "", 30</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">COUNT = 3 (hanya angka)</td></tr></table>`
+    },
+    {
+        id: 'counta',
+        name: 'COUNTA',
+        category: 'Matematika',
+        icon: 'fa-hashtag',
+        desc: 'Menghitung sel yang tidak kosong',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=COUNTA(${p.range})`,
+        explain: (p) => `<strong>COUNTA</strong> menghitung jumlah sel yang TIDAK kosong dalam <strong>${p.range}</strong>. Termasuk teks, angka, error — semua kecuali sel kosong.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, "abc", "", "def", 30</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">COUNTA = 4 (semua kecuali kosong)</td></tr></table>`
+    },
+    {
+        id: 'countif',
+        name: 'COUNTIF',
+        category: 'Matematika',
+        icon: 'fa-hashtag',
+        desc: 'Hitung sel yang memenuhi kriteria',
+        tag: 'Populer',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true },
+            { key: 'criteria', label: 'Kriteria', placeholder: '">50" atau "Jakarta"', required: true, hint: 'Mendukung wildcard * dan ?' }
+        ],
+        generate: (p) => `=COUNTIF(${p.range},${p.criteria})`,
+        explain: (p) => `<strong>COUNTIF</strong> menghitung berapa banyak sel di <strong>${p.range}</strong> yang sesuai dengan kriteria <strong>${p.criteria}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Kota</th></tr><tr><td>Jakarta, Bandung, Jakarta, Surabaya</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">COUNTIF("Jakarta") = 2</td></tr></table>`
+    },
+    {
+        id: 'countifs',
+        name: 'COUNTIFS',
+        category: 'Matematika',
+        icon: 'fa-hashtag',
+        desc: 'Hitung sel dengan beberapa kriteria',
+        tag: '',
+        params: [
+            { key: 'crit1_range', label: 'Range Kriteria 1', placeholder: 'A1:A10', required: true },
+            { key: 'crit1', label: 'Kriteria 1', placeholder: '"Jakarta"', required: true },
+            { key: 'crit2_range', label: 'Range Kriteria 2', placeholder: 'B1:B10', required: true },
+            { key: 'crit2', label: 'Kriteria 2', placeholder: '">100"', required: true }
+        ],
+        generate: (p) => `=COUNTIFS(${p.crit1_range},${p.crit1},${p.crit2_range},${p.crit2})`,
+        explain: (p) => `<strong>COUNTIFS</strong> menghitung sel yang memenuhi SEMUA kriteria sekaligus.`,
+        example: () => `<table class="example-table"><tr><th>Kota</th><th>Nilai</th></tr>
+            <tr><td>Jakarta</td><td>150</td></tr><tr><td>Jakarta</td><td>50</td></tr><tr><td>Bandung</td><td>200</td></tr>
+            <tr><td colspan="2" style="color:var(--accent);font-weight:700;">Jakarta & >100 → Hasil: 1</td></tr></table>`
+    },
+    {
+        id: 'round',
+        name: 'ROUND',
+        category: 'Matematika',
+        icon: 'fa-circle',
+        desc: 'Membulatkan angka',
+        tag: '',
+        params: [
+            { key: 'number', label: 'Angka / Sel', placeholder: 'A1 atau 3.14159', required: true },
+            { key: 'digits', label: 'Jumlah Desimal', placeholder: '2', required: true, hint: '0 = bulat ke integer, negatif = bulat ke puluhan/ratusan' }
+        ],
+        generate: (p) => `=ROUND(${p.number},${p.digits})`,
+        explain: (p) => `<strong>ROUND</strong> membulatkan <strong>${p.number}</strong> ke <strong>${p.digits}</strong> digit desimal. Gunakan ROUNDUP untuk selalu naik, ROUNDDOWN untuk selalu turun.`,
+        example: () => `<table class="example-table"><tr><th>Rumus</th><th>Hasil</th></tr>
+            <tr><td>ROUND(3.14159, 2)</td><td>3.14</td></tr>
+            <tr><td>ROUND(3.14159, 0)</td><td>3</td></tr>
+            <tr><td>ROUND(1234, -2)</td><td>1200</td></tr></table>`
+    },
+    {
+        id: 'mod',
+        name: 'MOD',
+        category: 'Matematika',
+        icon: 'fa-percent',
+        desc: 'Sisa pembagian (modulo)',
+        tag: '',
+        params: [
+            { key: 'number', label: 'Angka / Sel', placeholder: 'A1', required: true },
+            { key: 'divisor', label: 'Pembagi', placeholder: '2', required: true }
+        ],
+        generate: (p) => `=MOD(${p.number},${p.divisor})`,
+        explain: (p) => `<strong>MOD</strong> mengembalikan sisa pembagian <strong>${p.number}</strong> dibagi <strong>${p.divisor}</strong>. Sering dipakai untuk cek ganjil/genap atau siklus.`,
+        example: () => `<table class="example-table"><tr><th>Rumus</th><th>Hasil</th></tr>
+            <tr><td>MOD(10, 3)</td><td>1</td></tr>
+            <tr><td>MOD(7, 2)</td><td>1 (ganjil)</td></tr>
+            <tr><td>MOD(8, 2)</td><td>0 (genap)</td></tr></table>`
+    },
+    {
+        id: 'abs',
+        name: 'ABS',
+        category: 'Matematika',
+        icon: 'fa-arrows-left-right',
+        desc: 'Nilai absolut (positif selalu)',
+        tag: '',
+        params: [
+            { key: 'number', label: 'Angka / Sel', placeholder: 'A1 atau -50', required: true }
+        ],
+        generate: (p) => `=ABS(${p.number})`,
+        explain: (p) => `<strong>ABS</strong> mengembalikan nilai absolut dari <strong>${p.number}</strong>, yaitu selalu positif.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>ABS(-50)</td><td>50</td></tr><tr><td>ABS(50)</td><td>50</td></tr></table>`
+    },
+    {
+        id: 'max',
+        name: 'MAX',
+        category: 'Matematika',
+        icon: 'fa-arrow-up',
+        desc: 'Mencari nilai terbesar',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=MAX(${p.range})`,
+        explain: (p) => `<strong>MAX</strong> menemukan nilai terbesar dalam range <strong>${p.range}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, 50, 30, 80, 20</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">MAX = 80</td></tr></table>`
+    },
+    {
+        id: 'min',
+        name: 'MIN',
+        category: 'Matematika',
+        icon: 'fa-arrow-down',
+        desc: 'Mencari nilai terkecil',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=MIN(${p.range})`,
+        explain: (p) => `<strong>MIN</strong> menemukan nilai terkecil dalam range <strong>${p.range}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, 50, 30, 80, 20</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">MIN = 10</td></tr></table>`
+    },
+    {
+        id: 'product',
+        name: 'PRODUCT',
+        category: 'Matematika',
+        icon: 'fa-xmark',
+        desc: 'Mengalikan semua angka dalam range',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A5', required: true }
+        ],
+        generate: (p) => `=PRODUCT(${p.range})`,
+        explain: (p) => `<strong>PRODUCT</strong> mengalikan semua angka dalam <strong>${p.range}</strong>. Setara dengan A1*A2*A3... tapi lebih rapi.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>2, 3, 4</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">PRODUCT = 24</td></tr></table>`
+    },
+    {
+        id: 'power',
+        name: 'POWER',
+        category: 'Matematika',
+        icon: 'fa-superscript',
+        desc: 'Menghitung pangkat',
+        tag: '',
+        params: [
+            { key: 'base', label: 'Bilangan Dasar', placeholder: 'A1 atau 2', required: true },
+            { key: 'exp', label: 'Pangkat', placeholder: '3', required: true }
+        ],
+        generate: (p) => `=POWER(${p.base},${p.exp})`,
+        explain: (p) => `<strong>POWER</strong> menghitung <strong>${p.base}</strong> dipangkatkan <strong>${p.exp}</strong>. Bisa juga ditulis sebagai ${p.base}^${p.exp}.`,
+        example: () => `<table class="example-table"><tr><th>Rumus</th><th>Hasil</th></tr>
+            <tr><td>POWER(2, 3)</td><td>8</td></tr><tr><td>POWER(5, 2)</td><td>25</td></tr></table>`
+    },
+
+    // === TEKS ===
+    {
+        id: 'concatenate',
+        name: 'CONCATENATE',
+        category: 'Teks',
+        icon: 'fa-link',
+        desc: 'Menggabungkan teks dari beberapa sel',
+        tag: 'Populer',
+        params: [
+            { key: 'text1', label: 'Teks / Sel 1', placeholder: 'A1', required: true },
+            { key: 'text2', label: 'Teks / Sel 2', placeholder: 'B1', required: true },
+            { key: 'text3', label: 'Teks / Sel 3 (opsional)', placeholder: 'C1', required: false },
+            { key: 'separator', label: 'Pemisah (opsional)', placeholder: '" " atau "," atau "-"', required: false, hint: 'Kosongkan jika tanpa pemisah' }
+        ],
+        generate: (p) => {
+            let parts = [p.text1, p.text2];
+            if (p.text3) parts.push(p.text3);
+            if (p.separator && p.separator !== '""') {
+                let result = parts[0];
+                for (let i = 1; i < parts.length; i++) result += `&${p.separator}&${parts[i]}`;
+                return `=${result}`;
+            }
+            return `=CONCATENATE(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>CONCATENATE</strong> menggabungkan teks dari beberapa sel. Di Excel modern, bisa juga pakai operator <strong>&</strong> atau fungsi <strong>CONCAT</strong>/<strong>TEXTJOIN</strong>.`,
+        example: () => `<table class="example-table"><tr><th>A</th><th>B</th><th>Hasil</th></tr>
+            <tr><td>Budi</td><td>Santoso</td><td style="color:var(--accent);">Budi Santoso</td></tr></table>`
+    },
+    {
+        id: 'textjoin',
+        name: 'TEXTJOIN',
+        category: 'Teks',
+        icon: 'fa-link',
+        desc: 'Gabungkan teks dengan pemisah (Excel 2019+)',
+        tag: 'Modern',
+        params: [
+            { key: 'delimiter', label: 'Pemisah', placeholder: '", " atau "-"', required: true, hint: 'Teks pemisah antar elemen' },
+            { key: 'ignore_empty', label: 'Abaikan Kosong?', placeholder: 'TRUE', required: true, hint: 'TRUE = lewati sel kosong, FALSE = tetap tampilkan' },
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A5', required: true }
+        ],
+        generate: (p) => `=TEXTJOIN(${p.delimiter},${p.ignore_empty},${p.range})`,
+        explain: (p) => `<strong>TEXTJOIN</strong> menggabungkan teks dalam <strong>${p.range}</strong> dengan pemisah <strong>${p.delimiter}</strong>. Lebih fleksibel dari CONCATENATE karena otomatis handle pemisah dan sel kosong.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>A, B, , C, D</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">TEXTJOIN(", ", TRUE) → "A, B, C, D"</td></tr></table>`
+    },
+    {
+        id: 'left',
+        name: 'LEFT',
+        category: 'Teks',
+        icon: 'fa-align-left',
+        desc: 'Ambil karakter dari kiri',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true },
+            { key: 'num', label: 'Jumlah Karakter', placeholder: '3', required: true }
+        ],
+        generate: (p) => `=LEFT(${p.text},${p.num})`,
+        explain: (p) => `<strong>LEFT</strong> mengambil <strong>${p.num}</strong> karakter pertama (dari kiri) dari <strong>${p.text}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Teks</th><th>Hasil</th></tr>
+            <tr><td>Hello World</td><td style="color:var(--accent);">LEFT(..., 3) → "Hel"</td></tr></table>`
+    },
+    {
+        id: 'right',
+        name: 'RIGHT',
+        category: 'Teks',
+        icon: 'fa-align-right',
+        desc: 'Ambil karakter dari kanan',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true },
+            { key: 'num', label: 'Jumlah Karakter', placeholder: '3', required: true }
+        ],
+        generate: (p) => `=RIGHT(${p.text},${p.num})`,
+        explain: (p) => `<strong>RIGHT</strong> mengambil <strong>${p.num}</strong> karakter terakhir (dari kanan) dari <strong>${p.text}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Teks</th><th>Hasil</th></tr>
+            <tr><td>Hello World</td><td style="color:var(--accent);">RIGHT(..., 3) → "rld"</td></tr></table>`
+    },
+    {
+        id: 'mid',
+        name: 'MID',
+        category: 'Teks',
+        icon: 'fa-align-center',
+        desc: 'Ambil karakter dari tengah',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true },
+            { key: 'start', label: 'Posisi Mulai', placeholder: '2', required: true, hint: 'Posisi karakter pertama = 1' },
+            { key: 'num', label: 'Jumlah Karakter', placeholder: '5', required: true }
+        ],
+        generate: (p) => `=MID(${p.text},${p.start},${p.num})`,
+        explain: (p) => `<strong>MID</strong> mengambil <strong>${p.num}</strong> karakter mulai dari posisi ke-<strong>${p.start}</strong> dari <strong>${p.text}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Teks</th><th>Hasil</th></tr>
+            <tr><td>Hello World</td><td style="color:var(--accent);">MID(..., 2, 5) → "ello "</td></tr></table>`
+    },
+    {
+        id: 'len',
+        name: 'LEN',
+        category: 'Teks',
+        icon: 'fa-ruler',
+        desc: 'Menghitung jumlah karakter',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true }
+        ],
+        generate: (p) => `=LEN(${p.text})`,
+        explain: (p) => `<strong>LEN</strong> menghitung jumlah karakter dalam <strong>${p.text}</strong>, termasuk spasi.`,
+        example: () => `<table class="example-table"><tr><th>Teks</th><th>Hasil</th></tr>
+            <tr><td>Hello World</td><td style="color:var(--accent);">11</td></tr></table>`
+    },
+    {
+        id: 'upper',
+        name: 'UPPER',
+        category: 'Teks',
+        icon: 'fa-font',
+        desc: 'Ubah ke huruf besar semua',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true }
+        ],
+        generate: (p) => `=UPPER(${p.text})`,
+        explain: (p) => `<strong>UPPER</strong> mengubah semua huruf di <strong>${p.text}</strong> menjadi huruf kapital.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>hello world</td><td style="color:var(--accent);">HELLO WORLD</td></tr></table>`
+    },
+    {
+        id: 'lower',
+        name: 'LOWER',
+        category: 'Teks',
+        icon: 'fa-font',
+        desc: 'Ubah ke huruf kecil semua',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true }
+        ],
+        generate: (p) => `=LOWER(${p.text})`,
+        explain: (p) => `<strong>LOWER</strong> mengubah semua huruf di <strong>${p.text}</strong> menjadi huruf kecil.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>HELLO WORLD</td><td style="color:var(--accent);">hello world</td></tr></table>`
+    },
+    {
+        id: 'proper',
+        name: 'PROPER',
+        category: 'Teks',
+        icon: 'fa-font',
+        desc: 'Ubah ke huruf kapital per kata',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true }
+        ],
+        generate: (p) => `=PROPER(${p.text})`,
+        explain: (p) => `<strong>PROPER</strong> mengubah huruf pertama setiap kata menjadi kapital di <strong>${p.text}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>hello world excel</td><td style="color:var(--accent);">Hello World Excel</td></tr></table>`
+    },
+    {
+        id: 'trim',
+        name: 'TRIM',
+        category: 'Teks',
+        icon: 'fa-scissors',
+        desc: 'Hapus spasi berlebih',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true }
+        ],
+        generate: (p) => `=TRIM(${p.text})`,
+        explain: (p) => `<strong>TRIM</strong> menghapus spasi berlebih di <strong>${p.text}</strong>, menyisakan satu spasi antar kata dan menghapus spasi di awal/akhir.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>"  Hello   World  "</td><td style="color:var(--accent);">"Hello World"</td></tr></table>`
+    },
+    {
+        id: 'substitute',
+        name: 'SUBSTITUTE',
+        category: 'Teks',
+        icon: 'fa-arrows-rotate',
+        desc: 'Ganti teks lama dengan teks baru',
+        tag: '',
+        params: [
+            { key: 'text', label: 'Teks / Sel', placeholder: 'A1', required: true },
+            { key: 'old', label: 'Teks yang Diganti', placeholder: '"lama"', required: true },
+            { key: 'new', label: 'Teks Pengganti', placeholder: '"baru"', required: true }
+        ],
+        generate: (p) => `=SUBSTITUTE(${p.text},${p.old},${p.new})`,
+        explain: (p) => `<strong>SUBSTITUTE</strong> mengganti semua kemunculan <strong>${p.old}</strong> dengan <strong>${p.new}</strong> dalam <strong>${p.text}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>"apel merah, apel hijau"</td><td style="color:var(--accent);">"mangga merah, mangga hijau"</td></tr></table>`
+    },
+    {
+        id: 'find_text',
+        name: 'FIND',
+        category: 'Teks',
+        icon: 'fa-magnifying-glass',
+        desc: 'Cari posisi teks dalam sel (case-sensitive)',
+        tag: '',
+        params: [
+            { key: 'find_text', label: 'Teks yang Dicari', placeholder: '"world"', required: true },
+            { key: 'within_text', label: 'Teks / Sel Sumber', placeholder: 'A1', required: true },
+            { key: 'start_num', label: 'Mulai Posisi (opsional)', placeholder: '1', required: false }
+        ],
+        generate: (p) => {
+            if (p.start_num) return `=FIND(${p.find_text},${p.within_text},${p.start_num})`;
+            return `=FIND(${p.find_text},${p.within_text})`;
+        },
+        explain: (p) => `<strong>FIND</strong> mencari posisi <strong>${p.find_text}</strong> dalam <strong>${p.within_text}</strong>. Case-sensitive (bedakan huruf besar/kecil). Gunakan SEARCH jika tidak case-sensitive.`,
+        example: () => `<table class="example-table"><tr><th>Teks</th><th>Cari</th><th>Hasil</th></tr>
+            <tr><td>Hello World</td><td>"World"</td><td style="color:var(--accent);">7</td></tr></table>`
+    },
+    {
+        id: 'text_format',
+        name: 'TEXT',
+        category: 'Teks',
+        icon: 'fa-palette',
+        desc: 'Format angka menjadi teks',
+        tag: '',
+        params: [
+            { key: 'value', label: 'Nilai / Sel', placeholder: 'A1 atau 1234.5', required: true },
+            { key: 'format', label: 'Format', placeholder: '"#,##0.00" atau "DD-MM-YYYY"', required: true, hint: 'Format angka Excel, misal: #,##0 / 0.00% / DD-MM-YYYY' }
+        ],
+        generate: (p) => `=TEXT(${p.value},${p.format})`,
+        explain: (p) => `<strong>TEXT</strong> mengubah <strong>${p.value}</strong> menjadi teks dengan format <strong>${p.format}</strong>. Hasilnya adalah teks, bukan angka.`,
+        example: () => `<table class="example-table"><tr><th>Nilai</th><th>Format</th><th>Hasil</th></tr>
+            <tr><td>1234.5</td><td>"#,##0.00"</td><td style="color:var(--accent);">"1,234.50"</td></tr>
+            <tr><td>0.856</td><td>"0.0%"</td><td style="color:var(--accent);">"85.6%"</td></tr></table>`
+    },
+
+    // === LOGIKA ===
+    {
+        id: 'if',
+        name: 'IF',
+        category: 'Logika',
+        icon: 'fa-code-branch',
+        desc: 'Percabangan jika benar atau salah',
+        tag: 'Paling Sering',
+        params: [
+            { key: 'condition', label: 'Kondisi', placeholder: 'A1>50', required: true, hint: 'Ekspresi logika yang menghasilkan TRUE/FALSE' },
+            { key: 'true_val', label: 'Jika Benar', placeholder: '"Lulus"', required: true },
+            { key: 'false_val', label: 'Jika Salah', placeholder: '"Tidak Lulus"', required: true }
+        ],
+        generate: (p) => `=IF(${p.condition},${p.true_val},${p.false_val})`,
+        explain: (p) => `<strong>IF</strong> mengecek kondisi <strong>${p.condition}</strong>. Jika TRUE, menghasilkan <strong>${p.true_val}</strong>. Jika FALSE, menghasilkan <strong>${p.false_val}</strong>. Bisa di-nesting untuk percabangan kompleks.`,
+        example: () => `<table class="example-table"><tr><th>Nilai</th><th>Rumus</th><th>Hasil</th></tr>
+            <tr><td>75</td><td>IF(A1>50,"Lulus","Tidak")</td><td style="color:var(--accent);">Lulus</td></tr>
+            <tr><td>30</td><td>IF(A2>50,"Lulus","Tidak")</td><td style="color:var(--danger);">Tidak Lulus</td></tr></table>`
+    },
+    {
+        id: 'ifs',
+        name: 'IFS',
+        category: 'Logika',
+        icon: 'fa-code-branch',
+        desc: 'Beberapa percabangan sekaligus (Excel 2019+)',
+        tag: 'Modern',
+        params: [
+            { key: 'cond1', label: 'Kondisi 1', placeholder: 'A1>=90', required: true },
+            { key: 'val1', label: 'Nilai Jika Kondisi 1 Benar', placeholder: '"A"', required: true },
+            { key: 'cond2', label: 'Kondisi 2', placeholder: 'A1>=80', required: true },
+            { key: 'val2', label: 'Nilai Jika Kondisi 2 Benar', placeholder: '"B"', required: true },
+            { key: 'cond3', label: 'Kondisi 3', placeholder: 'A1>=70', required: false },
+            { key: 'val3', label: 'Nilai Jika Kondisi 3 Benar', placeholder: '"C"', required: false },
+            { key: 'default', label: 'Nilai Default (jika semua salah)', placeholder: '"D"', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.cond1, p.val1, p.cond2, p.val2];
+            if (p.cond3 && p.val3) parts.push(p.cond3, p.val3);
+            if (p.default) parts.push('TRUE', p.default);
+            return `=IFS(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>IFS</strong> mengecek beberapa kondisi secara berurutan. Mengembalikan nilai dari kondisi pertama yang TRUE. Lebih rapi dari nested IF.`,
+        example: () => `<table class="example-table"><tr><th>Nilai</th><th>Hasil</th></tr>
+            <tr><td>95</td><td style="color:var(--accent);">A</td></tr><tr><td>85</td><td style="color:var(--accent);">B</td></tr>
+            <tr><td>60</td><td style="color:var(--accent);">D</td></tr></table>`
+    },
+    {
+        id: 'and',
+        name: 'AND',
+        category: 'Logika',
+        icon: 'fa-circle-check',
+        desc: 'Bernilai TRUE jika SEMUA kondisi benar',
+        tag: '',
+        params: [
+            { key: 'cond1', label: 'Kondisi 1', placeholder: 'A1>50', required: true },
+            { key: 'cond2', label: 'Kondisi 2', placeholder: 'B1>50', required: true },
+            { key: 'cond3', label: 'Kondisi 3 (opsional)', placeholder: 'C1>50', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.cond1, p.cond2];
+            if (p.cond3) parts.push(p.cond3);
+            return `=AND(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>AND</strong> menghasilkan TRUE hanya jika SEMUA kondisi bernilai TRUE. Sering dikombinasikan dengan IF.`,
+        example: () => `<table class="example-table"><tr><th>A1</th><th>B1</th><th>AND</th></tr>
+            <tr><td>60</td><td>70</td><td style="color:var(--accent);">TRUE</td></tr>
+            <tr><td>60</td><td>40</td><td style="color:var(--danger);">FALSE</td></tr></table>`
+    },
+    {
+        id: 'or',
+        name: 'OR',
+        category: 'Logika',
+        icon: 'fa-circle-check',
+        desc: 'Bernilai TRUE jika SALAH SATU kondisi benar',
+        tag: '',
+        params: [
+            { key: 'cond1', label: 'Kondisi 1', placeholder: 'A1>90', required: true },
+            { key: 'cond2', label: 'Kondisi 2', placeholder: 'B1>90', required: true },
+            { key: 'cond3', label: 'Kondisi 3 (opsional)', placeholder: 'C1>90', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.cond1, p.cond2];
+            if (p.cond3) parts.push(p.cond3);
+            return `=OR(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>OR</strong> menghasilkan TRUE jika SALAH SATU kondisi bernilai TRUE. FALSE hanya jika SEMUA kondisi salah.`,
+        example: () => `<table class="example-table"><tr><th>A1</th><th>B1</th><th>OR</th></tr>
+            <tr><td>60</td><td>95</td><td style="color:var(--accent);">TRUE</td></tr>
+            <tr><td>60</td><td>40</td><td style="color:var(--danger);">FALSE</td></tr></table>`
+    },
+    {
+        id: 'not',
+        name: 'NOT',
+        category: 'Logika',
+        icon: 'fa-circle-xmark',
+        desc: 'Membalikkan nilai logika',
+        tag: '',
+        params: [
+            { key: 'condition', label: 'Kondisi', placeholder: 'A1>50', required: true }
+        ],
+        generate: (p) => `=NOT(${p.condition})`,
+        explain: (p) => `<strong>NOT</strong> membalikkan nilai logika <strong>${p.condition}</strong>. TRUE jadi FALSE, FALSE jadi TRUE.`,
+        example: () => `<table class="example-table"><tr><th>Kondisi</th><th>NOT</th></tr>
+            <tr><td>TRUE</td><td style="color:var(--danger);">FALSE</td></tr>
+            <tr><td>FALSE</td><td style="color:var(--accent);">TRUE</td></tr></table>`
+    },
+    {
+        id: 'iferror',
+        name: 'IFERROR',
+        category: 'Logika',
+        icon: 'fa-shield',
+        desc: 'Tangani error dengan nilai alternatif',
+        tag: 'Populer',
+        params: [
+            { key: 'value', label: 'Rumus / Nilai', placeholder: 'VLOOKUP(A1,B:C,2,0)', required: true },
+            { key: 'alt', label: 'Nilai Jika Error', placeholder: '"Tidak Ditemukan" atau 0', required: true }
+        ],
+        generate: (p) => `=IFERROR(${p.value},${p.alt})`,
+        explain: (p) => `<strong>IFERROR</strong> mengecek apakah <strong>${p.value}</strong> menghasilkan error. Jika error, mengembalikan <strong>${p.alt}</strong>. Sangat berguna untuk mencegah tampilan #N/A, #VALUE!, dll.`,
+        example: () => `<table class="example-table"><tr><th>Skenario</th><th>Hasil</th></tr>
+            <tr><td>VLOOKUP ditemukan</td><td style="color:var(--accent);">Nilai yang ditemukan</td></tr>
+            <tr><td>VLOOKUP tidak ditemukan (#N/A)</td><td style="color:var(--warning);">"Tidak Ditemukan"</td></tr></table>`
+    },
+    {
+        id: 'switch',
+        name: 'SWITCH',
+        category: 'Logika',
+        icon: 'fa-shuffle',
+        desc: 'Cocokkan nilai dengan beberapa kemungkinan',
+        tag: 'Modern',
+        params: [
+            { key: 'expr', label: 'Ekspresi / Sel', placeholder: 'A1', required: true },
+            { key: 'match1', label: 'Nilai Cocok 1', placeholder: '1', required: true },
+            { key: 'val1', label: 'Hasil 1', placeholder: '"Januari"', required: true },
+            { key: 'match2', label: 'Nilai Cocok 2', placeholder: '2', required: true },
+            { key: 'val2', label: 'Hasil 2', placeholder: '"Februari"', required: true },
+            { key: 'match3', label: 'Nilai Cocok 3', placeholder: '3', required: false },
+            { key: 'val3', label: 'Hasil 3', placeholder: '"Maret"', required: false },
+            { key: 'default', label: 'Default', placeholder: '"Bulan Lain"', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.expr, p.match1, p.val1, p.match2, p.val2];
+            if (p.match3 && p.val3) parts.push(p.match3, p.val3);
+            if (p.default) parts.push(p.default);
+            return `=SWITCH(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>SWITCH</strong> mencocokkan <strong>${p.expr}</strong> dengan daftar nilai dan mengembalikan hasil yang sesuai. Alternatif bersih dari nested IF.`,
+        example: () => `<table class="example-table"><tr><th>Input</th><th>Hasil</th></tr>
+            <tr><td>1</td><td style="color:var(--accent);">Januari</td></tr>
+            <tr><td>2</td><td style="color:var(--accent);">Februari</td></tr>
+            <tr><td>5</td><td style="color:var(--warning);">Bulan Lain</td></tr></table>`
+    },
+
+    // === LOOKUP & REFERENCE ===
+    {
+        id: 'vlookup',
+        name: 'VLOOKUP',
+        category: 'Lookup',
+        icon: 'fa-magnifying-glass-arrow-right',
+        desc: 'Cari data secara vertikal',
+        tag: 'Paling Sering',
+        params: [
+            { key: 'lookup_val', label: 'Nilai yang Dicari', placeholder: 'A1 atau "Jakarta"', required: true },
+            { key: 'table', label: 'Tabel / Range', placeholder: 'B1:D100', required: true, hint: 'Kolom pertama harus berisi nilai pencarian' },
+            { key: 'col_index', label: 'Nomor Kolom Hasil', placeholder: '2', required: true, hint: 'Dihitung dari kolom pertama tabel (1-based)' },
+            { key: 'range_lookup', label: 'Pencarian Tepat?', placeholder: 'FALSE', required: true, hint: 'FALSE = cocok tepat, TRUE = perkiraan' }
+        ],
+        generate: (p) => `=VLOOKUP(${p.lookup_val},${p.table},${p.col_index},${p.range_lookup})`,
+        explain: (p) => `<strong>VLOOKUP</strong> mencari <strong>${p.lookup_val}</strong> di kolom pertama <strong>${p.table}</strong>, lalu mengembalikan nilai dari kolom ke-<strong>${p.col_index}</strong>. <strong>${p.range_lookup === 'FALSE' ? 'FALSE = pencarian tepat' : 'TRUE = pencarian perkiraan'}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Kode</th><th>Nama</th><th>Harga</th></tr>
+            <tr><td>A001</td><td>Budi</td><td>50000</td></tr><tr><td>A002</td><td>Ani</td><td>75000</td></tr>
+            <tr><td colspan="3" style="color:var(--accent);font-weight:700;">VLOOKUP("A001",...,2,FALSE) → "Budi"</td></tr></table>`
+    },
+    {
+        id: 'hlookup',
+        name: 'HLOOKUP',
+        category: 'Lookup',
+        icon: 'fa-magnifying-glass-arrow-down',
+        desc: 'Cari data secara horizontal',
+        tag: '',
+        params: [
+            { key: 'lookup_val', label: 'Nilai yang Dicari', placeholder: 'A1 atau "Januari"', required: true },
+            { key: 'table', label: 'Tabel / Range', placeholder: 'A1:F5', required: true, hint: 'Baris pertama harus berisi nilai pencarian' },
+            { key: 'row_index', label: 'Nomor Baris Hasil', placeholder: '3', required: true },
+            { key: 'range_lookup', label: 'Pencarian Tepat?', placeholder: 'FALSE', required: true }
+        ],
+        generate: (p) => `=HLOOKUP(${p.lookup_val},${p.table},${p.row_index},${p.range_lookup})`,
+        explain: (p) => `<strong>HLOOKUP</strong> mencari <strong>${p.lookup_val}</strong> di baris pertama <strong>${p.table}</strong>, lalu mengembalikan nilai dari baris ke-<strong>${p.row_index}</strong>.`,
+        example: () => `<table class="example-table"><tr><th></th><th>Jan</th><th>Feb</th></tr>
+            <tr><td>Penjualan</td><td>100</td><td>200</td></tr>
+            <tr><td colspan="3" style="color:var(--accent);font-weight:700;">HLOOKUP("Feb",...,2,FALSE) → 200</td></tr></table>`
+    },
+    {
+        id: 'xlookup',
+        name: 'XLOOKUP',
+        category: 'Lookup',
+        icon: 'fa-bolt',
+        desc: 'Cari data modern (Excel 365)',
+        tag: 'Modern',
+        params: [
+            { key: 'lookup_val', label: 'Nilai yang Dicari', placeholder: 'A1', required: true },
+            { key: 'lookup_arr', label: 'Array Pencarian', placeholder: 'B1:B100', required: true },
+            { key: 'return_arr', label: 'Array Hasil', placeholder: 'C1:C100', required: true },
+            { key: 'if_not_found', label: 'Jika Tidak Ditemukan', placeholder: '"Tidak Ada"', required: false },
+            { key: 'match_mode', label: 'Mode Cocok', placeholder: '0', required: false, hint: '0=tepat, -1=kecil berikutnya, 1=besar berikutnya, 2=wildcard' }
+        ],
+        generate: (p) => {
+            let parts = [p.lookup_val, p.lookup_arr, p.return_arr];
+            if (p.if_not_found) parts.push(p.if_not_found);
+            if (p.match_mode) parts.push(p.match_mode);
+            return `=XLOOKUP(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>XLOOKUP</strong> adalah pengganti modern VLOOKUP/HLOOKUP. Lebih fleksibel: bisa cari ke kiri, handle error bawaan, dan default value. Hanya tersedia di Excel 365/2021+.`,
+        example: () => `<table class="example-table"><tr><th>Kode</th><th>Nama</th></tr>
+            <tr><td>A001</td><td>Budi</td></tr><tr><td>A002</td><td>Ani</td></tr>
+            <tr><td colspan="2" style="color:var(--accent);font-weight:700;">XLOOKUP("A001",B:B,C:C,"-") → "Budi"</td></tr></table>`
+    },
+    {
+        id: 'index_match',
+        name: 'INDEX + MATCH',
+        category: 'Lookup',
+        icon: 'fa-crosshairs',
+        desc: 'Kombinasi pencarian paling fleksibel',
+        tag: 'Advanced',
+        params: [
+            { key: 'return_range', label: 'Range Hasil', placeholder: 'C1:C100', required: true },
+            { key: 'lookup_val', label: 'Nilai yang Dicari', placeholder: 'A1', required: true },
+            { key: 'lookup_range', label: 'Range Pencarian', placeholder: 'B1:B100', required: true },
+            { key: 'match_type', label: 'Tipe Cocok', placeholder: '0', required: false, hint: '0=tepat, 1=kecil ke besar, -1=besar ke kecil' }
+        ],
+        generate: (p) => {
+            if (p.match_type) return `=INDEX(${p.return_range},MATCH(${p.lookup_val},${p.lookup_range},${p.match_type}))`;
+            return `=INDEX(${p.return_range},MATCH(${p.lookup_val},${p.lookup_range},0))`;
+        },
+        explain: (p) => `<strong>INDEX+MATCH</strong> adalah kombinasi yang lebih fleksibel dari VLOOKUP. Bisa cari ke kiri, ke kanan, atas, bawah. <strong>MATCH</strong> mencari posisi, <strong>INDEX</strong> mengambil nilai di posisi tersebut.`,
+        example: () => `<table class="example-table"><tr><th>Kode</th><th>Nama</th><th>Harga</th></tr>
+            <tr><td>A001</td><td>Budi</td><td>50000</td></tr>
+            <tr><td colspan="3" style="color:var(--accent);font-weight:700;">INDEX(C:C, MATCH("A001",A:A,0)) → 50000</td></tr></table>`
+    },
+    {
+        id: 'choose',
+        name: 'CHOOSE',
+        category: 'Lookup',
+        icon: 'fa-list-ol',
+        desc: 'Pilih nilai berdasarkan nomor indeks',
+        tag: '',
+        params: [
+            { key: 'index_num', label: 'Nomor Indeks', placeholder: 'A1 atau 2', required: true, hint: 'Angka 1 sampai 254' },
+            { key: 'val1', label: 'Nilai 1', placeholder: '"Januari"', required: true },
+            { key: 'val2', label: 'Nilai 2', placeholder: '"Februari"', required: true },
+            { key: 'val3', label: 'Nilai 3 (opsional)', placeholder: '"Maret"', required: false },
+            { key: 'val4', label: 'Nilai 4 (opsional)', placeholder: '"April"', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.index_num, p.val1, p.val2];
+            if (p.val3) parts.push(p.val3);
+            if (p.val4) parts.push(p.val4);
+            return `=CHOOSE(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>CHOOSE</strong> memilih nilai dari daftar berdasarkan nomor indeks <strong>${p.index_num}</strong>. CHOOSE(2,"A","B","C") menghasilkan "B".`,
+        example: () => `<table class="example-table"><tr><th>Indeks</th><th>Hasil</th></tr>
+            <tr><td>1</td><td style="color:var(--accent);">Januari</td></tr>
+            <tr><td>2</td><td style="color:var(--accent);">Februari</td></tr></table>`
+    },
+
+    // === TANGGAL & WAKTU ===
+    {
+        id: 'today',
+        name: 'TODAY',
+        category: 'Tanggal',
+        icon: 'fa-calendar-day',
+        desc: 'Tanggal hari ini',
+        tag: '',
+        params: [],
+        generate: () => `=TODAY()`,
+        explain: () => `<strong>TODAY()</strong> mengembalikan tanggal hari ini. Akan otomatis update setiap kali file dibuka atau dihitung ulang.`,
+        example: () => `<table class="example-table"><tr><th>Rumus</th><th>Hasil (contoh)</th></tr>
+            <tr><td>=TODAY()</td><td style="color:var(--accent);">${new Date().toLocaleDateString('id-ID')}</td></tr></table>`
+    },
+    {
+        id: 'now',
+        name: 'NOW',
+        category: 'Tanggal',
+        icon: 'fa-clock',
+        desc: 'Tanggal dan waktu saat ini',
+        tag: '',
+        params: [],
+        generate: () => `=NOW()`,
+        explain: () => `<strong>NOW()</strong> mengembalikan tanggal DAN waktu saat ini. Update otomatis saat file dibuka atau dihitung ulang.`,
+        example: () => `<table class="example-table"><tr><th>Rumus</th><th>Hasil (contoh)</th></tr>
+            <tr><td>=NOW()</td><td style="color:var(--accent);">${new Date().toLocaleString('id-ID')}</td></tr></table>`
+    },
+    {
+        id: 'datedif',
+        name: 'DATEDIF',
+        category: 'Tanggal',
+        icon: 'fa-calendar-minus',
+        desc: 'Selisih antara dua tanggal',
+        tag: 'Rahasia',
+        params: [
+            { key: 'start', label: 'Tanggal Awal', placeholder: 'A1 atau "2020-01-01"', required: true },
+            { key: 'end', label: 'Tanggal Akhir', placeholder: 'B1 atau "2024-12-31"', required: true },
+            { key: 'unit', label: 'Satuan', placeholder: '"Y"', required: true, hint: 'Y=tahun, M=bulan, D=hari, YM=sisa bulan, MD=sisa hari, YD=sisa hari (tanpa tahun)', type: 'select', options: [
+                { value: '"Y"', label: 'Y — Tahun penuh' },
+                { value: '"M"', label: 'M — Bulan penuh' },
+                { value: '"D"', label: 'D — Hari' },
+                { value: '"YM"', label: 'YM — Sisa bulan (setelah tahun)' },
+                { value: '"MD"', label: 'MD — Sisa hari (setelah bulan)' },
+                { value: '"YD"', label: 'YD — Sisa hari (setelah tahun)' }
+            ]}
+        ],
+        generate: (p) => `=DATEDIF(${p.start},${p.end},${p.unit})`,
+        explain: (p) => `<strong>DATEDIF</strong> menghitung selisih antara <strong>${p.start}</strong> dan <strong>${p.end}</strong> dalam satuan <strong>${p.unit}</strong>. Fungsi tersembunyi Excel (tidak ada di autofill), tapi sangat berguna.`,
+        example: () => `<table class="example-table"><tr><th>Satuan</th><th>Dari 01-01-2020 ke 15-06-2024</th></tr>
+            <tr><td>Y</td><td style="color:var(--accent);">4 tahun</td></tr>
+            <tr><td>M</td><td style="color:var(--accent);">53 bulan</td></tr>
+            <tr><td>D</td><td style="color:var(--accent);">1626 hari</td></tr></table>`
+    },
+    {
+        id: 'year',
+        name: 'YEAR / MONTH / DAY',
+        category: 'Tanggal',
+        icon: 'fa-calendar',
+        desc: 'Ekstrak tahun, bulan, atau hari dari tanggal',
+        tag: '',
+        params: [
+            { key: 'date', label: 'Tanggal / Sel', placeholder: 'A1 atau "2024-06-15"', required: true },
+            { key: 'part', label: 'Ekstrak Apa?', placeholder: 'YEAR', required: true, type: 'select', options: [
+                { value: 'YEAR', label: 'YEAR — Tahun' },
+                { value: 'MONTH', label: 'MONTH — Bulan' },
+                { value: 'DAY', label: 'DAY — Hari' }
+            ]}
+        ],
+        generate: (p) => `=${p.part}(${p.date})`,
+        explain: (p) => `<strong>${p.part}</strong> mengekstrak komponen ${p.part === 'YEAR' ? 'tahun' : p.part === 'MONTH' ? 'bulan' : 'hari'} dari tanggal <strong>${p.date}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Tanggal</th><th>YEAR</th><th>MONTH</th><th>DAY</th></tr>
+            <tr><td>15-06-2024</td><td style="color:var(--accent);">2024</td><td style="color:var(--accent);">6</td><td style="color:var(--accent);">15</td></tr></table>`
+    },
+    {
+        id: 'eomonth',
+        name: 'EOMONTH',
+        category: 'Tanggal',
+        icon: 'fa-calendar-check',
+        desc: 'Tanggal akhir bulan',
+        tag: '',
+        params: [
+            { key: 'start', label: 'Tanggal Awal', placeholder: 'A1 atau "2024-06-15"', required: true },
+            { key: 'months', label: 'Jumlah Bulan', placeholder: '0', required: true, hint: '0 = bulan ini, 1 = bulan depan, -1 = bulan lalu' }
+        ],
+        generate: (p) => `=EOMONTH(${p.start},${p.months})`,
+        explain: (p) => `<strong>EOMONTH</strong> mengembalikan tanggal terakhir bulan yang jatuh <strong>${p.months}</strong> bulan setelah <strong>${p.start}</strong>. Sangat berguna untuk perhitungan jatuh tempo.`,
+        example: () => `<table class="example-table"><tr><th>Bulan</th><th>Hasil</th></tr>
+            <tr><td>0 (bulan ini dari 15 Jun)</td><td style="color:var(--accent);">30 Jun 2024</td></tr>
+            <tr><td>1 (bulan depan)</td><td style="color:var(--accent);">31 Jul 2024</td></tr></table>`
+    },
+    {
+        id: 'networkdays',
+        name: 'NETWORKDAYS',
+        category: 'Tanggal',
+        icon: 'fa-briefcase',
+        desc: 'Hitung hari kerja antara dua tanggal',
+        tag: 'Populer',
+        params: [
+            { key: 'start', label: 'Tanggal Mulai', placeholder: 'A1', required: true },
+            { key: 'end', label: 'Tanggal Selesai', placeholder: 'B1', required: true },
+            { key: 'holidays', label: 'Range Hari Libur (opsional)', placeholder: 'D1:D10', required: false, hint: 'Range berisi tanggal libur yang ingin dikecualikan' }
+        ],
+        generate: (p) => {
+            if (p.holidays) return `=NETWORKDAYS(${p.start},${p.end},${p.holidays})`;
+            return `=NETWORKDAYS(${p.start},${p.end})`;
+        },
+        explain: (p) => `<strong>NETWORKDAYS</strong> menghitung jumlah hari kerja (Senin-Jumat) antara <strong>${p.start}</strong> dan <strong>${p.end}</strong>, mengabaikan weekend.${p.holidays ? ' Hari libur di ' + p.holidays + ' juga dikecualikan.' : ''}`,
+        example: () => `<table class="example-table"><tr><th>Periode</th><th>Hari Kalender</th><th>Hari Kerja</th></tr>
+            <tr><td>1-30 Jun 2024</td><td>30</td><td style="color:var(--accent);">20</td></tr></table>`
+    },
+
+    // === STATISTIK ===
+    {
+        id: 'median',
+        name: 'MEDIAN',
+        category: 'Statistik',
+        icon: 'fa-chart-line',
+        desc: 'Nilai tengah (median)',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=MEDIAN(${p.range})`,
+        explain: (p) => `<strong>MEDIAN</strong> mencari nilai tengah dari data di <strong>${p.range}</strong>. Lebih tahan terhadap outlier dibanding rata-rata.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, 20, 30, 40, 100</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">MEDIAN = 30 (AVERAGE = 40)</td></tr></table>`
+    },
+    {
+        id: 'stdev',
+        name: 'STDEV.S',
+        category: 'Statistik',
+        icon: 'fa-chart-area',
+        desc: 'Standar deviasi (sampel)',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=STDEV.S(${p.range})`,
+        explain: (p) => `<strong>STDEV.S</strong> menghitung standar deviasi sampel dari <strong>${p.range}</strong>. Mengukur seberapa menyebar data dari rata-rata. Gunakan STDEV.P untuk populasi.`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, 20, 30, 40, 50</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">STDEV.S ≈ 15.81</td></tr></table>`
+    },
+    {
+        id: 'rank',
+        name: 'RANK',
+        category: 'Statistik',
+        icon: 'fa-ranking-star',
+        desc: 'Peringkat suatu nilai dalam data',
+        tag: '',
+        params: [
+            { key: 'number', label: 'Angka / Sel', placeholder: 'A1', required: true },
+            { key: 'range', label: 'Range Referensi', placeholder: 'A1:A10', required: true },
+            { key: 'order', label: 'Urutan', placeholder: '0', required: false, type: 'select', options: [
+                { value: '0', label: '0 — Besar ke kecil (default)' },
+                { value: '1', label: '1 — Kecil ke besar' }
+            ]}
+        ],
+        generate: (p) => {
+            if (p.order && p.order !== '0') return `=RANK(${p.number},${p.range},${p.order})`;
+            return `=RANK(${p.number},${p.range})`;
+        },
+        explain: (p) => `<strong>RANK</strong> menentukan peringkat <strong>${p.number}</strong> dalam kumpulan data <strong>${p.range}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Nilai</th><th>Rank</th></tr>
+            <tr><td>90</td><td style="color:var(--accent);">1</td></tr><tr><td>80</td><td>2</td></tr><tr><td>70</td><td>3</td></tr></table>`
+    },
+    {
+        id: 'percentile',
+        name: 'PERCENTILE.INC',
+        category: 'Statistik',
+        icon: 'fa-chart-pie',
+        desc: 'Persentil ke-N dari data',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A100', required: true },
+            { key: 'k', label: 'Persentil (0-1)', placeholder: '0.9', required: true, hint: '0.9 = persentil ke-90, 0.5 = median' }
+        ],
+        generate: (p) => `=PERCENTILE.INC(${p.range},${p.k})`,
+        explain: (p) => `<strong>PERCENTILE.INC</strong> mengembalikan persentil ke-<strong>${p.k}</strong> dari data di <strong>${p.range}</strong>. Nilai k antara 0 dan 1 (inklusif).`,
+        example: () => `<table class="example-table"><tr><th>K</th><th>Makna</th></tr>
+            <tr><td>0.25</td><td style="color:var(--accent);">Kuartil 1 (Q1)</td></tr>
+            <tr><td>0.50</td><td style="color:var(--accent);">Median (Q2)</td></tr>
+            <tr><td>0.75</td><td style="color:var(--accent);">Kuartil 3 (Q3)</td></tr></table>`
+    },
+    {
+        id: 'countblank',
+        name: 'COUNTBLANK',
+        category: 'Statistik',
+        icon: 'fa-square',
+        desc: 'Hitung sel kosong',
+        tag: '',
+        params: [
+            { key: 'range', label: 'Range Sel', placeholder: 'A1:A10', required: true }
+        ],
+        generate: (p) => `=COUNTBLANK(${p.range})`,
+        explain: (p) => `<strong>COUNTBLANK</strong> menghitung jumlah sel kosong dalam <strong>${p.range}</strong>. Termasuk sel yang berisi "" (string kosong dari rumus).`,
+        example: () => `<table class="example-table"><tr><th>Data</th></tr><tr><td>10, "", 30, [kosong], 50</td></tr>
+            <tr><td style="color:var(--accent);font-weight:700;">COUNTBLANK = 2</td></tr></table>`
+    },
+
+    // === FINANSIAL ===
+    {
+        id: 'pmt',
+        name: 'PMT',
+        category: 'Finansial',
+        icon: 'fa-money-bill-wave',
+        desc: 'Cicilan pinjaman per periode',
+        tag: 'Populer',
+        params: [
+            { key: 'rate', label: 'Suku Bunga per Periode', placeholder: '0.05/12', required: true, hint: 'Tahunan 5% per bulan = 0.05/12' },
+            { key: 'nper', label: 'Jumlah Periode', placeholder: '360', required: true, hint: '30 tahun × 12 bulan = 360' },
+            { key: 'pv', label: 'Pinjaman Pokok (PV)', placeholder: '500000000', required: true, hint: 'Nilai positif untuk pinjaman' }
+        ],
+        generate: (p) => `=PMT(${p.rate},${p.nper},${p.v})`.replace('${p.v}', p.pv),
+        explain: (p) => `<strong>PMT</strong> menghitung angsuran tetap per periode untuk pinjaman <strong>${p.pv}</strong> dengan suku bunga <strong>${p.rate}</strong> per periode selama <strong>${p.nper}</strong> periode.`,
+        example: () => `<table class="example-table"><tr><th>Parameter</th><th>Nilai</th></tr>
+            <tr><td>Pinjaman</td><td>500,000,000</td></tr><tr><td>Bunga/tahun</td><td>5%</td></tr>
+            <tr><td>Tenor</td><td>30 tahun</td></tr>
+            <tr><td colspan="2" style="color:var(--accent);font-weight:700;">Cicilan/bulan ≈ -2,684,111</td></tr></table>`
+    },
+    {
+        id: 'fv',
+        name: 'FV',
+        category: 'Finansial',
+        icon: 'fa-piggy-bank',
+        desc: 'Nilai masa depan investasi',
+        tag: '',
+        params: [
+            { key: 'rate', label: 'Suku Bunga per Periode', placeholder: '0.06/12', required: true },
+            { key: 'nper', label: 'Jumlah Periode', placeholder: '120', required: true, hint: '10 tahun × 12 = 120 bulan' },
+            { key: 'pmt', label: 'Setoran per Periode', placeholder: '-1000000', required: true, hint: 'Negatif karena keluar' },
+            { key: 'pv', label: 'Setoran Awal (opsional)', placeholder: '0', required: false }
+        ],
+        generate: (p) => {
+            if (p.pv && p.pv !== '0') return `=FV(${p.rate},${p.nper},${p.pmt},${p.pv})`;
+            return `=FV(${p.rate},${p.nper},${p.pmt})`;
+        },
+        explain: (p) => `<strong>FV</strong> menghitung nilai masa depan dari investasi dengan setoran rutin <strong>${p.pmt}</strong> per periode, selama <strong>${p.nper}</strong> periode, dengan bunga <strong>${p.rate}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Parameter</th><th>Nilai</th></tr>
+            <tr><td>Setoran/bulan</td><td>1,000,000</td></tr><tr><td>Bunga/tahun</td><td>6%</td></tr>
+            <tr><td>Lama</td><td>10 tahun</td></tr>
+            <tr><td colspan="2" style="color:var(--accent);font-weight:700;">FV ≈ 163,879,347</td></tr></table>`
+    },
+
+    // === REFERENSI ===
+    {
+        id: 'indirect',
+        name: 'INDIRECT',
+        category: 'Referensi',
+        icon: 'fa-arrow-pointer',
+        desc: 'Mengubah teks menjadi referensi sel',
+        tag: 'Advanced',
+        params: [
+            { key: 'ref_text', label: 'Teks Referensi', placeholder: '"A" & B1', required: true, hint: 'Teks yang membentuk alamat sel, misal "A1"' },
+            { key: 'a1', label: 'Format Referensi', placeholder: 'TRUE', required: false, hint: 'TRUE = A1 style, FALSE = R1C1 style' }
+        ],
+        generate: (p) => {
+            if (p.a1 && p.a1 !== 'TRUE') return `=INDIRECT(${p.ref_text},${p.a1})`;
+            return `=INDIRECT(${p.ref_text})`;
+        },
+        explain: (p) => `<strong>INDIRECT</strong> mengubah teks <strong>${p.ref_text}</strong> menjadi referensi sel yang valid. Berguna untuk referensi dinamis yang berubah berdasarkan input.`,
+        example: () => `<table class="example-table"><tr><th>B1</th><th>Rumus</th><th>Hasil</th></tr>
+            <tr><td>5</td><td>INDIRECT("A" & B1)</td><td style="color:var(--accent);">Nilai di A5</td></tr></table>`
+    },
+    {
+        id: 'offset',
+        name: 'OFFSET',
+        category: 'Referensi',
+        icon: 'fa-arrows-up-down-left-right',
+        desc: 'Referensi sel yang digeser dari titik awal',
+        tag: 'Advanced',
+        params: [
+            { key: 'reference', label: 'Sel Awal', placeholder: 'A1', required: true },
+            { key: 'rows', label: 'Geser Baris', placeholder: '2', required: true, hint: 'Positif = ke bawah, negatif = ke atas' },
+            { key: 'cols', label: 'Geser Kolom', placeholder: '3', required: true, hint: 'Positif = ke kanan, negatif = ke kiri' },
+            { key: 'height', label: 'Tinggi Range (opsional)', placeholder: '1', required: false },
+            { key: 'width', label: 'Lebar Range (opsional)', placeholder: '1', required: false }
+        ],
+        generate: (p) => {
+            let parts = [p.reference, p.rows, p.cols];
+            if (p.height) parts.push(p.height);
+            if (p.width) parts.push(p.width);
+            return `=OFFSET(${parts.join(',')})`;
+        },
+        explain: (p) => `<strong>OFFSET</strong> membuat referensi ke sel yang digeser <strong>${p.rows}</strong> baris dan <strong>${p.cols}</strong> kolom dari <strong>${p.reference}</strong>.`,
+        example: () => `<table class="example-table"><tr><th>Rumus</th><th>Hasil</th></tr>
+            <tr><td>OFFSET(A1, 2, 3)</td><td style="color:var(--accent);">Referensi ke D3</td></tr></table>`
+    },
+    {
+        id: 'row_col',
+        name: 'ROW / COLUMN',
+        category: 'Referensi',
+        icon: 'fa-table-cells',
+        desc: 'Mendapatkan nomor baris atau kolom',
+        tag: '',
+        params: [
+            { key: 'func', label: 'Fungsi', placeholder: 'ROW', required: true, type: 'select', options: [
+                { value: 'ROW', label: 'ROW — Nomor baris' },
+                { value: 'COLUMN', label: 'COLUMN — Nomor kolom' }
+            ]},
+            { key: 'ref', label: 'Referensi (opsional)', placeholder: 'C5', required: false, hint: 'Kosongkan = sel yang berisi rumus ini' }
+        ],
+        generate: (p) => {
+            if (p.ref) return `=${p.func}(${p.ref})`;
+            return `=${p.func}()`;
+        },
+        explain: (p) => `<strong>${p.func}</strong> mengembalikan nomor ${p.func === 'ROW' ? 'baris' : 'kolom'} dari referensi yang diberikan.${!p.ref ? ' Tanpa argumen, mengembalikan nomor baris/kolom sel sendiri.' : ''}`,
+        example: () => `<table class="example-table"><tr><th>Referensi</th><th>ROW</th><th>COLUMN</th></tr>
+            <tr><td>C5</td><td style="color:var(--accent);">5</td><td style="color:var(--accent);">3</td></tr></table>`
+    }
+];
+
+// =============================================
+// PENCOCOKAN NATURAL LANGUAGE
+// =============================================
+const naturalKeywords = {
+    'sum': ['jumlah', 'total', 'sum', 'tambah', 'jumlahkan', 'totalkan', 'jumlahkan', 'ditambah'],
+    'sumif': ['jumlah jika', 'total jika', 'sumif', 'jumlah dengan kriteria', 'total dengan kriteria', 'jumlah yang'],
+    'sumifs': ['jumlah beberapa kriteria', 'sumifs', 'jumlah multi kriteria'],
+    'average': ['rata', 'average', 'rerata', 'mean', 'rata-rata'],
+    'averageif': ['rata jika', 'averageif', 'rerata dengan kriteria'],
+    'count': ['hitung angka', 'count', 'banyak angka'],
+    'counta': ['hitung tidak kosong', 'counta', 'banyak terisi'],
+    'countif': ['hitung jika', 'countif', 'banyak yang', 'hitung dengan kriteria', 'menghitung yang'],
+    'countifs': ['hitung beberapa kriteria', 'countifs'],
+    'max': ['terbesar', 'maks', 'max', 'paling besar', 'nilai tertinggi', 'tertinggi'],
+    'min': ['terkecil', 'min', 'minimum', 'paling kecil', 'nilai terendah', 'terendah'],
+    'round': ['bulatkan', 'round', 'pembulatan', 'bulat'],
+    'vlookup': ['vlookup', 'cari vertikal', 'lookup vertikal', 'cari data', 'cari nilai'],
+    'hlookup': ['hlookup', 'cari horizontal', 'lookup horizontal'],
+    'xlookup': ['xlookup', 'cari modern', 'lookup baru'],
+    'index_match': ['index match', 'index dan match', 'cari fleksibel', 'pencarian fleksibel'],
+    'if': ['jika', 'if', 'percabangan', 'kondisi', 'kalau'],
+    'ifs': ['ifs', 'beberapa kondisi', 'multi kondisi', 'percabangan banyak'],
+    'iferror': ['iferror', 'tangani error', 'handle error', 'ganti error', 'hindari error'],
+    'and': ['dan', 'and', 'semua benar'],
+    'or': ['atau', 'or', 'salah satu benar'],
+    'concatenate': ['gabung', 'concat', 'concatenate', 'sambung', 'gabungkan teks', 'merge teks'],
+    'textjoin': ['textjoin', 'gabung pemisah', 'join teks'],
+    'left': ['ambil kiri', 'left', 'karakter kiri', 'potong kiri'],
+    'right': ['ambil kanan', 'right', 'karakter kanan', 'potong kanan'],
+    'mid': ['ambil tengah', 'mid', 'karakter tengah', 'potong tengah', 'substring'],
+    'len': ['panjang', 'len', 'jumlah karakter', 'hitung karakter'],
+    'upper': ['huruf besar', 'upper', 'kapital', 'uppercase'],
+    'lower': ['huruf kecil', 'lower', 'lowercase'],
+    'proper': ['proper', 'title case', 'kapital per kata'],
+    'trim': ['trim', 'hapus spasi', 'bersihkan spasi'],
+    'substitute': ['ganti teks', 'substitute', 'replace teks'],
+    'find_text': ['cari posisi', 'find', 'cari teks dalam', 'posisi teks'],
+    'text_format': ['format teks', 'text', 'format angka jadi teks'],
+    'today': ['hari ini', 'today', 'tanggal sekarang', 'tanggal hari ini'],
+    'now': ['sekarang', 'now', 'waktu sekarang', 'tanggal waktu sekarang'],
+    'datedif': ['selisih tanggal', 'datedif', 'beda tanggal', 'umur', 'durasi tanggal'],
+    'year': ['tahun', 'year', 'bulan', 'month', 'day', 'hari dari tanggal', 'ekstrak tanggal'],
+    'eomonth': ['akhir bulan', 'eomonth', 'tanggal akhir bulan'],
+    'networkdays': ['hari kerja', 'networkdays', 'working days', 'hari kerja antara'],
+    'pmt': ['cicilan', 'pmt', 'angsuran', 'kredit', 'pinjaman', 'mortgage'],
+    'fv': ['nilai masa depan', 'fv', 'future value', 'investasi', 'tabungan'],
+    'median': ['median', 'nilai tengah'],
+    'stdev': ['standar deviasi', 'stdev', 'deviasi', 'standard deviation'],
+    'rank': ['peringkat', 'rank', 'ranking', 'urutan nilai'],
+    'percentile': ['persentil', 'percentile', 'kuartil'],
+    'indirect': ['indirect', 'referensi dinamis', 'teks jadi referensi'],
+    'offset': ['offset', 'geser referensi', 'pindah sel'],
+    'switch': ['switch', 'pilih kasus', 'menu nilai'],
+    'choose': ['choose', 'pilih indeks', 'pilih dari daftar'],
+    'mod': ['modulo', 'mod', 'sisa bagi', 'sisa pembagian'],
+    'abs': ['absolut', 'abs', 'nilai mutlak', 'positif selalu'],
+    'product': ['kali', 'product', 'perkalian range', 'kalikan semua'],
+    'power': ['pangkat', 'power', 'kuadrat', 'kubik'],
+    'countblank': ['hitung kosong', 'countblank', 'banyak kosong']
+};
+
+function matchNatural(input) {
+    const lower = input.toLowerCase().trim();
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const [id, keywords] of Object.entries(naturalKeywords)) {
+        let score = 0;
+        for (const kw of keywords) {
+            if (lower === kw) { score = 100; break; }
+            if (lower.includes(kw)) { score = Math.max(score, kw.length); }
+            if (kw.includes(lower) && lower.length > 2) { score = Math.max(score, lower.length * 0.8); }
+        }
+        if (score > bestScore) {
+            bestScore = score;
+            bestMatch = id;
+        }
+    }
+
+    if (bestMatch && bestScore >= 2) {
+        return formulaDB.find(f => f.id === bestMatch);
+    }
+    return null;
+}
+
+// =============================================
+// STATE & ELEMEN DOM
+// =============================================
+let currentCategory = 'Semua';
+let currentFormula = null;
+let history = [];
+
+const categoryTabsEl = document.getElementById('categoryTabs');
+const formulaListEl = document.getElementById('formulaList');
+const searchInputEl = document.getElementById('searchInput');
+const formTitleEl = document.getElementById('formTitle');
+const formBodyEl = document.getElementById('formBody');
+const resultSectionEl = document.getElementById('resultSection');
+const resultFormulaEl = document.getElementById('resultFormula');
+const resultCopyBtnEl = document.getElementById('resultCopyBtn');
+const resultExplainEl = document.getElementById('resultExplain');
+const resultExampleEl = document.getElementById('resultExample');
+const historyListEl = document.getElementById('historyList');
+const naturalInputEl = document.getElementById('naturalInput');
+const naturalBtnEl = document.getElementById('naturalBtn');
+const toastContainerEl = document.getElementById('toastContainer');
+
+// =============================================
+// INISIALISASI
+// =============================================
+function init() {
+    const categories = ['Semua', ...new Set(formulaDB.map(f => f.category))];
+    document.getElementById('totalFormula').textContent = formulaDB.length;
+    document.getElementById('totalCategory').textContent = categories.length - 1;
+
+    // Render kategori tabs
+    const icons = {
+        'Semua': 'fa-border-all', 'Matematika': 'fa-calculator', 'Teks': 'fa-font',
+        'Logika': 'fa-code-branch', 'Lookup': 'fa-magnifying-glass', 'Tanggal': 'fa-calendar',
+        'Statistik': 'fa-chart-bar', 'Finansial': 'fa-coins', 'Referensi': 'fa-table-cells'
+    };
+    categoryTabsEl.innerHTML = categories.map(cat => `
+        <button class="cat-tab ${cat === 'Semua' ? 'active' : ''}" data-cat="${cat}">
+            <i class="fas ${icons[cat] || 'fa-cube'}"></i> ${cat}
+        </button>
+    `).join('');
+
+    categoryTabsEl.addEventListener('click', (e) => {
+        const tab = e.target.closest('.cat-tab');
+        if (!tab) return;
+        categoryTabsEl.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.dataset.cat;
+        renderFormulaList();
+    });
+
+    searchInputEl.addEventListener('input', renderFormulaList);
+    renderFormulaList();
+
+    // Natural input
+    naturalBtnEl.addEventListener('click', handleNaturalSearch);
+    naturalInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleNaturalSearch();
+    });
+
+    // Copy hasil
+    resultCopyBtnEl.addEventListener('click', copyResult);
+}
+
+function handleNaturalSearch() {
+    const input = naturalInputEl.value.trim();
+    if (!input) return;
+
+    const match = matchNatural(input);
+    if (match) {
+        // Set kategori
+        currentCategory = match.category;
+        categoryTabsEl.querySelectorAll('.cat-tab').forEach(t => {
+            t.classList.toggle('active', t.dataset.cat === match.category);
+        });
+        searchInputEl.value = '';
+        renderFormulaList();
+        selectFormula(match.id);
+        naturalInputEl.value = '';
+        showToast(`Ditemukan: ${match.name}`, 'fa-check');
+    } else {
+        showToast('Rumus tidak ditemukan. Coba kata kunci lain.', 'fa-exclamation-triangle');
+    }
+}
+
+function renderFormulaList() {
+    const search = searchInputEl.value.toLowerCase().trim();
+    let filtered = formulaDB;
+
+    if (currentCategory !== 'Semua') {
+        filtered = filtered.filter(f => f.category === currentCategory);
+    }
+    if (search) {
+        filtered = filtered.filter(f =>
+            f.name.toLowerCase().includes(search) ||
+            f.desc.toLowerCase().includes(search) ||
+            f.category.toLowerCase().includes(search)
+        );
+    }
+
+    if (filtered.length === 0) {
+        formulaListEl.innerHTML = `<div style="text-align:center;padding:30px 10px;color:var(--muted);font-size:0.85rem;">
+            <i class="fas fa-search" style="font-size:1.3rem;display:block;margin-bottom:8px;"></i>
+            Tidak ada rumus ditemukan
+        </div>`;
+        return;
+    }
+
+    formulaListEl.innerHTML = filtered.map(f => `
+        <div class="formula-item ${currentFormula && currentFormula.id === f.id ? 'active' : ''}" data-id="${f.id}">
+            <div class="fi-name"><i class="fas ${f.icon}" style="margin-right:6px;color:var(--accent);font-size:0.8rem;"></i>${f.name}</div>
+            <div class="fi-desc">${f.desc}</div>
+            ${f.tag ? `<span class="fi-tag">${f.tag}</span>` : ''}
+        </div>
+    `).join('');
+
+    formulaListEl.querySelectorAll('.formula-item').forEach(item => {
+        item.addEventListener('click', () => selectFormula(item.dataset.id));
+    });
+}
+
+function selectFormula(id) {
+    const formula = formulaDB.find(f => f.id === id);
+    if (!formula) return;
+    currentFormula = formula;
+
+    // Update list highlight
+    formulaListEl.querySelectorAll('.formula-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.id === id);
+    });
+
+    // Render form
+    formTitleEl.textContent = formula.name;
+
+    if (formula.params.length === 0) {
+        formBodyEl.innerHTML = `
+            <p style="color:var(--fg3);font-size:0.88rem;margin-bottom:16px;">${formula.desc}. Tidak perlu parameter.</p>
+            <button class="btn-generate" id="btnGenerate">
+                <i class="fas fa-bolt"></i> Generate Rumus
+            </button>
+        `;
+    } else {
+        formBodyEl.innerHTML = formula.params.map(p => {
+            let inputHTML;
+            if (p.type === 'select') {
+                inputHTML = `<select class="param-select" data-key="${p.key}">
+                    ${p.options.map(o => `<option value="${o.value}">${o.label}</option>`).join('')}
+                </select>`;
+            } else {
+                inputHTML = `<input type="text" class="param-input" data-key="${p.key}" placeholder="${p.placeholder}">`;
+            }
+            return `<div class="param-group">
+                <label class="param-label">${p.label}${p.required ? ' <span>*</span>' : ''}</label>
+                ${inputHTML}
+                ${p.hint ? `<div class="param-hint"><i class="fas fa-circle-info" style="margin-right:4px;"></i>${p.hint}</div>` : ''}
+            </div>`;
+        }).join('') + `<button class="btn-generate" id="btnGenerate">
+            <i class="fas fa-bolt"></i> Generate Rumus
+        </button>`;
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', generateFormula);
+
+    // Sembunyikan hasil lama
+    resultSectionEl.classList.remove('visible');
+}
+
+function generateFormula() {
+    if (!currentFormula) return;
+
+    // Kumpulkan parameter
+    const params = {};
+    let valid = true;
+
+    if (currentFormula.params.length > 0) {
+        formBodyEl.querySelectorAll('[data-key]').forEach(el => {
+            params[el.dataset.key] = el.value.trim();
+            const paramDef = currentFormula.params.find(p => p.key === el.dataset.key);
+            if (paramDef && paramDef.required && !params[el.dataset.key]) {
+                valid = false;
+                el.style.borderColor = 'var(--danger)';
+                el.style.boxShadow = '0 0 0 3px rgba(255,82,82,0.15)';
+                setTimeout(() => {
+                    el.style.borderColor = '';
+                    el.style.boxShadow = '';
+                }, 2000);
+            }
+        });
+    }
+
+    if (!valid) {
+        showToast('Lengkapi parameter yang wajib diisi', 'fa-exclamation-circle');
+        return;
+    }
+
+    // Generate
+    const formulaStr = currentFormula.generate(params);
+    const explainStr = currentFormula.explain(params);
+    const exampleStr = currentFormula.example(params);
+
+    resultFormulaEl.textContent = formulaStr;
+    resultExplainEl.innerHTML = explainStr;
+    resultExampleEl.innerHTML = exampleStr;
+
+    resultCopyBtnEl.classList.remove('copied');
+    resultCopyBtnEl.innerHTML = '<i class="fas fa-copy"></i>';
+
+    // Tampilkan hasil dengan animasi
+    resultSectionEl.classList.add('visible');
+
+    // Tambah ke riwayat
+    addToHistory(formulaStr);
+
+    showToast('Rumus berhasil digenerate!', 'fa-check-circle');
+}
+
+function copyResult() {
+    const text = resultFormulaEl.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        resultCopyBtnEl.classList.add('copied');
+        resultCopyBtnEl.innerHTML = '<i class="fas fa-check"></i>';
+        showToast('Rumus disalin ke clipboard!', 'fa-clipboard-check');
+        setTimeout(() => {
+            resultCopyBtnEl.classList.remove('copied');
+            resultCopyBtnEl.innerHTML = '<i class="fas fa-copy"></i>';
+        }, 2000);
+    }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Rumus disalin!', 'fa-clipboard-check');
+    });
+}
+
+function addToHistory(formulaStr) {
+    // Hindari duplikat berturut-turut
+    if (history.length > 0 && history[0] === formulaStr) return;
+
+    history.unshift(formulaStr);
+    if (history.length > 20) history.pop();
+
+    document.getElementById('totalHistory').textContent = history.length;
+    renderHistory();
+}
+
+function renderHistory() {
+    if (history.length === 0) {
+        historyListEl.innerHTML = `<div class="history-empty">
+            <i class="fas fa-inbox"></i>
+            Belum ada rumus yang digenerate
+        </div>`;
+        return;
+    }
+
+    historyListEl.innerHTML = history.map((f, i) => `
+        <div class="history-item" data-formula="${f.replace(/"/g, '&quot;')}">
+            <div class="hi-num">${i + 1}</div>
+            <div class="hi-formula" title="${f.replace(/"/g, '&quot;')}">${f}</div>
+            <button class="hi-copy" aria-label="Salin" title="Salin"><i class="fas fa-copy"></i></button>
+        </div>
+    `).join('');
+
+    historyListEl.querySelectorAll('.hi-copy').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const formula = btn.closest('.history-item').dataset.formula;
+            navigator.clipboard.writeText(formula).then(() => {
+                showToast('Disalin dari riwayat!', 'fa-clipboard-check');
+            });
+        });
+    });
+
+    historyListEl.querySelectorAll('.history-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const formula = item.dataset.formula;
+            navigator.clipboard.writeText(formula).then(() => {
+                showToast('Disalin dari riwayat!', 'fa-clipboard-check');
+            });
+        });
+    });
+}
+
+function showToast(message, icon) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+    toastContainerEl.appendChild(toast);
+    setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 2200);
+}
+
+// Jalankan
+init();
+</script>
+</body>
+</html>
